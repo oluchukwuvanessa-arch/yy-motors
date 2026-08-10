@@ -1,0 +1,6 @@
+{
+  "name": "Y.Y Motors Nig. Ltd",
+  "description": "Official automobile dealership website for Y.Y Motors Nig. Ltd in Kaduna, Nigeria. Browse available vehicles and enquire via WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
