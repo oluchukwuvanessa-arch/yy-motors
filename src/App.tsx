@@ -11,42 +11,55 @@ import { Testimonials } from './components/Testimonials';
 import { LocationMap } from './components/LocationMap';
 import { ContactCTA } from './components/ContactCTA';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
-import { InventoryManagerModal } from './components/InventoryManagerModal';
+import { AdminDashboard } from './components/AdminDashboard';
 import { Footer } from './components/Footer';
 
 import { Vehicle, FilterState } from './types';
-import { INITIAL_VEHICLES } from './data/vehicles';
-import { MessageCircle, ShieldAlert, Sparkles, Car } from 'lucide-react';
-import { getGeneralWhatsAppLink, WHATSAPP_NUMBER_DISPLAY } from './lib/whatsapp';
+import { fetchCarsFromSupabase } from './lib/carsService';
+import { MessageCircle, ShieldAlert, Car, Database } from 'lucide-react';
+import { getGeneralWhatsAppLink } from './lib/whatsapp';
 
 export default function App() {
-  // Load vehicles from localStorage if customized, otherwise default to INITIAL_VEHICLES
-  const [vehicles, setVehicles] = useState<Vehicle[]>(() => {
-    try {
-      const saved = localStorage.getItem('yy_motors_vehicles_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.error('Failed to load local inventory:', e);
-    }
-    return INITIAL_VEHICLES;
-  });
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [loadingCars, setLoadingCars] = useState<boolean>(true);
+  const [dataSource, setDataSource] = useState<'supabase' | 'local'>('supabase');
 
-  // Save changes to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem('yy_motors_vehicles_v1', JSON.stringify(vehicles));
-    } catch (e) {
-      console.error('Failed to persist local inventory:', e);
-    }
-  }, [vehicles]);
-
-  // Modal & Navigation States
+  // Modal & Admin Route States
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-  const [isInventoryManagerOpen, setIsInventoryManagerOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
   const [activeSection, setActiveSection] = useState('home');
+
+  // Check Hash and Pathname for /admin, /admin/login, /admin/dashboard, #admin route
+  useEffect(() => {
+    const handleLocationCheck = () => {
+      const path = window.location.pathname;
+      const hash = window.location.hash;
+      if (path.startsWith('/admin') || hash.startsWith('#admin')) {
+        setIsAdminOpen(true);
+      }
+    };
+
+    handleLocationCheck();
+    window.addEventListener('hashchange', handleLocationCheck);
+    window.addEventListener('popstate', handleLocationCheck);
+    return () => {
+      window.removeEventListener('hashchange', handleLocationCheck);
+      window.removeEventListener('popstate', handleLocationCheck);
+    };
+  }, []);
+
+  // Fetch cars dynamically from Supabase
+  const loadCars = async () => {
+    setLoadingCars(true);
+    const result = await fetchCarsFromSupabase();
+    setVehicles(result.data);
+    setDataSource(result.source);
+    setLoadingCars(false);
+  };
+
+  useEffect(() => {
+    loadCars();
+  }, []);
 
   // Filter State
   const [filters, setFilters] = useState<FilterState>({
@@ -119,27 +132,6 @@ export default function App() {
     });
   };
 
-  const handleAddVehicle = (newVehicle: Vehicle) => {
-    setVehicles((prev) => [newVehicle, ...prev]);
-  };
-
-  const handleUpdateVehicle = (updatedVehicle: Vehicle) => {
-    setVehicles((prev) => prev.map((v) => (v.id === updatedVehicle.id ? updatedVehicle : v)));
-  };
-
-  const handleDeleteVehicle = (id: string) => {
-    setVehicles((prev) => prev.filter((v) => v.id !== id));
-  };
-
-  const handleResetInventory = () => {
-    setVehicles(INITIAL_VEHICLES);
-    try {
-      localStorage.removeItem('yy_motors_vehicles_v1');
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
   const scrollToVehicles = () => {
     const el = document.getElementById('vehicles');
     if (el) {
@@ -147,13 +139,20 @@ export default function App() {
     }
   };
 
+  const handleCloseAdmin = () => {
+    setIsAdminOpen(false);
+    if (window.location.hash === '#admin') {
+      window.history.pushState('', document.title, window.location.pathname + window.location.search);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col selection:bg-red-600 selection:text-white">
+    <div className="min-h-screen bg-[#F6F2ED] text-[#242424] flex flex-col selection:bg-[#6D1F2B] selection:text-white">
       
       {/* Header */}
       <Header
         activeSection={activeSection}
-        onOpenInventoryManager={() => setIsInventoryManagerOpen(true)}
+        onOpenInventoryManager={() => setIsAdminOpen(true)}
       />
 
       {/* Main Content Sections */}
@@ -166,18 +165,24 @@ export default function App() {
         <About />
 
         {/* Vehicle Inventory Section */}
-        <section id="vehicles" className="py-20 bg-[#161616] border-b border-white/5 relative">
+        <section id="vehicles" className="py-20 bg-[#F6F2ED] border-b border-[#E5DED8] relative">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
             {/* Section Heading */}
             <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-red-600 inline-block">
-                KADUNA AUTOMOBILE SHOWROOM
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight font-sans">
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#6D1F2B] inline-block">
+                  KADUNA AUTOMOBILE SHOWROOM
+                </span>
+                <span className="text-[9px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-sm bg-white text-[#242424] border border-[#E5DED8] flex items-center gap-1 shadow-xs">
+                  <Database className="w-3 h-3 text-[#6D1F2B]" />
+                  <span>Supabase Live Inventory</span>
+                </span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#242424] tracking-tight font-sans">
                 Our Vehicles
               </h2>
-              <p className="text-gray-300 text-xs sm:text-sm leading-relaxed uppercase tracking-widest opacity-80">
+              <p className="text-[#6B6B6B] text-xs sm:text-sm leading-relaxed uppercase tracking-widest">
                 Premium Kaduna Selection • Physical Inspections Welcomed
               </p>
             </div>
@@ -192,7 +197,14 @@ export default function App() {
             />
 
             {/* Vehicle Grid */}
-            {filteredVehicles.length > 0 ? (
+            {loadingCars ? (
+              <div className="py-20 text-center space-y-3">
+                <div className="w-8 h-8 border-2 border-[#6D1F2B] border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <p className="text-xs font-bold uppercase tracking-widest text-[#6B6B6B]">
+                  Syncing live inventory from Supabase...
+                </p>
+              </div>
+            ) : filteredVehicles.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                 {filteredVehicles.map((vehicle) => (
                   <VehicleCard
@@ -204,15 +216,15 @@ export default function App() {
               </div>
             ) : (
               /* No Results Box */
-              <div className="p-12 text-center bg-neutral-900 rounded-2xl border border-neutral-800 space-y-4 max-w-md mx-auto my-8">
-                <Car className="w-12 h-12 text-neutral-600 mx-auto" />
-                <h3 className="text-lg font-bold text-white">No vehicles found matching filters</h3>
-                <p className="text-xs text-neutral-400">
+              <div className="p-12 text-center bg-white rounded-sm border border-[#E5DED8] space-y-4 max-w-md mx-auto my-8 shadow-sm">
+                <Car className="w-12 h-12 text-[#6B6B6B] mx-auto" />
+                <h3 className="text-base font-bold uppercase tracking-wider text-[#242424]">No vehicles found</h3>
+                <p className="text-xs text-[#6B6B6B] uppercase tracking-widest">
                   Try adjusting your search query, selecting 'All Makes', or resetting the filter options.
                 </p>
                 <button
                   onClick={handleResetFilters}
-                  className="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow"
+                  className="bg-[#6D1F2B] hover:bg-[#48141C] text-white text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-sm transition-all shadow"
                 >
                   Reset All Filters
                 </button>
@@ -220,21 +232,21 @@ export default function App() {
             )}
 
             {/* Dealership Note for Inventory */}
-            <div className="mt-12 p-4 rounded-xl bg-neutral-900/80 border border-neutral-800/80 text-neutral-400 text-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="mt-12 p-4 rounded-sm bg-white border border-[#E5DED8] text-[#6B6B6B] text-xs flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>
-                  Replace these placeholder vehicles with the dealership's actual inventory.
+                <ShieldAlert className="w-4 h-4 text-[#6D1F2B] shrink-0" />
+                <span className="uppercase tracking-widest text-[10px]">
+                  Looking for a specific car model or custom specs? Contact our Kaduna showroom directly.
                 </span>
               </div>
               <a
                 href={getGeneralWhatsAppLink('Hello Y.Y Motors Nig. Ltd, I am looking for a specific vehicle that is not currently listed on your website.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-emerald-400 hover:underline font-semibold flex items-center gap-1 shrink-0"
+                className="text-[#6D1F2B] hover:text-[#48141C] hover:underline font-bold uppercase tracking-widest text-[10px] flex items-center gap-1 shrink-0 transition-colors"
               >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>Request Custom Vehicle Search via WhatsApp</span>
+                <MessageCircle className="w-3.5 h-3.5 text-[#6D1F2B]" />
+                <span>Request Custom Vehicle Search</span>
               </a>
             </div>
 
@@ -267,16 +279,13 @@ export default function App() {
         onClose={() => setSelectedVehicle(null)}
       />
 
-      {/* Dealership Inventory Manager Staff Modal */}
-      <InventoryManagerModal
-        isOpen={isInventoryManagerOpen}
-        onClose={() => setIsInventoryManagerOpen(false)}
-        vehicles={vehicles}
-        onAddVehicle={handleAddVehicle}
-        onUpdateVehicle={handleUpdateVehicle}
-        onDeleteVehicle={handleDeleteVehicle}
-        onResetInventory={handleResetInventory}
-      />
+      {/* Supabase Protected Admin Dashboard */}
+      {isAdminOpen && (
+        <AdminDashboard
+          onClose={handleCloseAdmin}
+          onInventoryUpdated={loadCars}
+        />
+      )}
 
       {/* Footer */}
       <Footer />

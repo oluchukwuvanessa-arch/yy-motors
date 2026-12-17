@@ -21,9 +21,12 @@ export interface Vehicle {
   features: string[];
   images: string[];
   featured?: boolean;
-  isAvailable: boolean;
+  availability?: 'available' | 'sold';
+  isAvailable: boolean; // computed or synchronized from availability === 'available'
   dateAdded: string;
   isPlaceholder?: boolean;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface FilterState {

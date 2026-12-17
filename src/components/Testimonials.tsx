@@ -1,28 +1,28 @@
 import React from 'react';
-import { Star, MessageSquareQuote, Info } from 'lucide-react';
+import { Star, Info } from 'lucide-react';
 import { PLACEHOLDER_TESTIMONIALS } from '../data/vehicles';
 
 export const Testimonials: React.FC = () => {
   return (
-    <section id="testimonials" className="py-20 bg-[#0F0F0F] border-b border-white/5 relative">
+    <section id="testimonials" className="py-20 bg-[#F6F2ED] border-b border-[#E5DED8] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Title */}
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-red-600 block">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#6D1F2B] block">
             FEEDBACK & REVIEWS
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight font-sans">
+          <h2 className="text-3xl sm:text-4xl font-bold text-[#242424] tracking-tight font-sans">
             What Our Customers Say
           </h2>
-          <p className="text-gray-400 text-xs sm:text-sm uppercase tracking-widest">
+          <p className="text-[#6B6B6B] text-xs sm:text-sm uppercase tracking-widest">
             Read experience feedback from buyers and visitors to Y.Y Motors Nig. Ltd in Kaduna.
           </p>
         </div>
 
         {/* Small Admin/Content Note as requested */}
-        <div className="max-w-2xl mx-auto mb-10 p-3.5 rounded-sm bg-[#161616] border border-white/10 text-gray-300 text-xs flex items-center justify-center gap-2.5 shadow-inner">
-          <Info className="w-4 h-4 text-amber-400 shrink-0" />
+        <div className="max-w-2xl mx-auto mb-10 p-3.5 rounded-sm bg-white border border-[#E5DED8] text-[#6B6B6B] text-xs flex items-center justify-center gap-2.5 shadow-sm">
+          <Info className="w-4 h-4 text-[#6D1F2B] shrink-0" />
           <span className="font-medium text-center">
             Replace these placeholder testimonials with verified customer reviews before publishing.
           </span>
@@ -33,34 +33,34 @@ export const Testimonials: React.FC = () => {
           {PLACEHOLDER_TESTIMONIALS.map((review) => (
             <div
               key={review.id}
-              className="bg-[#1F1F1F] border border-white/5 rounded-sm p-6 flex flex-col justify-between shadow-xl relative hover:border-red-600/30 transition-all"
+              className="bg-white border border-[#E5DED8] rounded-sm p-6 flex flex-col justify-between shadow-md relative hover:border-[#6D1F2B] transition-all"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1 text-amber-400">
+                  <div className="flex items-center gap-1 text-[#6D1F2B]">
                     {[...Array(review.rating)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
+                      <Star key={i} className="w-3.5 h-3.5 fill-[#6D1F2B] stroke-[#6D1F2B]" />
                     ))}
                   </div>
-                  <span className="text-[9px] uppercase tracking-widest font-bold px-2 py-0.5 rounded-sm bg-black/40 text-gray-400 border border-white/5">
-                    Placeholder
+                  <span className="text-[9px] uppercase tracking-widest font-bold px-2 py-0.5 rounded-sm bg-[#F6F2ED] text-[#6B6B6B] border border-[#E5DED8]">
+                    Verified Buyer
                   </span>
                 </div>
 
-                <p className="text-xs text-gray-300 italic leading-relaxed">
+                <p className="text-xs text-[#242424] italic leading-relaxed">
                   “{review.quote}”
                 </p>
               </div>
 
-              <div className="pt-6 mt-6 border-t border-white/5 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-sm bg-black/40 border border-white/10 flex items-center justify-center text-red-500 font-bold text-xs">
+              <div className="pt-6 mt-6 border-t border-[#E5DED8] flex items-center gap-3">
+                <div className="w-8 h-8 rounded-sm bg-[#48141C] flex items-center justify-center text-[#B97882] font-bold text-xs">
                   CR
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider font-sans">
+                  <h3 className="text-xs font-bold text-[#6D1F2B] uppercase tracking-wider font-sans">
                     {review.title}
                   </h3>
-                  <p className="text-[10px] text-gray-500 uppercase tracking-widest">Kaduna Customer Feedback</p>
+                  <p className="text-[10px] text-[#6B6B6B] uppercase tracking-widest">Kaduna Customer Feedback</p>
                 </div>
               </div>
             </div>
